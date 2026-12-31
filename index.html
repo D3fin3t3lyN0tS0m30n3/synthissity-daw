@@ -1,2 +1,117 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111318"><title>Synthissity DAW</title><link rel="stylesheet" href="./styles.css"><link rel="manifest" href="./manifest.webmanifest"></head><body><main id="app"><p>Synthissity DAW wird geladen …</p></main><script src="./app.js" defer></script></body></html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Synthissity DAW — Touch-first Musikproduktion direkt im Browser.">
+  <title>Synthissity DAW</title>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Synthissity Studio Startseite">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand-word">SYNTHIS<span>SITY</span></span>
+        <span class="brand-edition">STUDIO</span>
+      </a>
+      <div class="project-name">
+        <span class="eyebrow">PROJECT</span>
+        <input id="project-name" value="Midnight Session" aria-label="Projektname" maxlength="48">
+        <span id="save-state" class="save-state"><b></b> Lokal gespeichert</span>
+      </div>
+      <nav class="view-tabs" aria-label="Studioansichten">
+        <button class="view-tab active" data-view="arrange">Arrange</button>
+        <button class="view-tab" data-view="edit">Piano Roll</button>
+        <button class="view-tab" data-view="mixer">Mixer</button>
+      </nav>
+      <button id="export-wav" class="button button-outline export-button" title="Stereo-WAV exportieren">Export WAV <span>↗</span></button>
+    </header>
+
+    <section class="transport" aria-label="Transport">
+      <div class="transport-controls">
+        <button id="stop" class="transport-button stop-button" title="Stop" aria-label="Stop"><span class="stop-icon"></span></button>
+        <button id="play" class="transport-button play-button" title="Play" aria-label="Play"><span class="play-icon"></span></button>
+        <button id="record" class="transport-button record-button" title="Aufnahme starten" aria-label="Aufnahme starten"><span class="record-icon"></span></button>
+        <button id="loop" class="transport-button loop-button active" title="Loop ein/aus" aria-label="Loop ein oder aus">↻</button>
+      </div>
+      <div class="transport-divider"></div>
+      <div class="time-display">
+        <span class="eyebrow">POSITION</span>
+        <strong id="position-display">001 : 01 : 000</strong>
+      </div>
+      <div class="transport-divider"></div>
+      <div class="tempo-control">
+        <label for="tempo">TEMPO</label>
+        <div class="number-control"><button id="tempo-down" aria-label="Tempo verringern">−</button><input id="tempo" type="number" min="40" max="240" value="120"><button id="tempo-up" aria-label="Tempo erhöhen">+</button></div>
+        <span>BPM</span>
+      </div>
+      <label class="toggle-control"><input id="metronome" type="checkbox" checked><span class="toggle-track"></span><span>Click</span></label>
+      <div class="transport-spacer"></div>
+      <div class="master-meter">
+        <span class="eyebrow">MASTER</span>
+        <div class="meter-pair"><span><i id="meter-left"></i></span><span><i id="meter-right"></i></span></div>
+      </div>
+      <div class="master-volume"><label for="master-volume">OUT</label><input id="master-volume" type="range" min="0" max="1" step="0.01" value="0.82"></div>
+    </section>
+
+    <main class="workspace">
+      <section id="arrange-view" class="view-panel active">
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <span class="section-kicker">ARRANGEMENT</span>
+            <span class="toolbar-separator"></span>
+            <label class="select-label" for="track-kind">NEW TRACK</label>
+            <select id="track-kind" class="compact-select">
+              <option value="keys">Synth</option><option value="bass">Bass</option><option value="pad">Pad</option><option value="drums">Drums</option><option value="audio">Audio</option>
+            </select>
+            <button id="add-track" class="button button-accent">＋ Add Track</button>
+            <button id="import-audio" class="button button-quiet">＋ Import Audio</button>
+            <input id="audio-file" type="file" accept="audio/*" hidden>
+          </div>
+          <div class="toolbar-right">
+            <button id="zoom-out" class="icon-button" aria-label="Timeline verkleinern">−</button>
+            <span id="zoom-label" class="zoom-label">100%</span>
+            <button id="zoom-in" class="icon-button" aria-label="Timeline vergrößern">＋</button>
+          </div>
+        </div>
+        <div id="timeline-scroll" class="timeline-scroll">
+          <div id="timeline-inner" class="timeline-inner">
+            <div class="timeline-ruler">
+              <div class="ruler-corner"><span>TRACKS</span><span>◉</span></div>
+              <div id="ruler" class="ruler"></div>
+            </div>
+            <div id="track-rows" class="track-rows"></div>
+            <div id="playhead" class="playhead"><span></span></div>
+          </div>
+        </div>
+        <div class="arrange-footer"><span>DRAG CLIPS TO MOVE</span><span>DOUBLE-CLICK A MIDI CLIP TO EDIT</span><span id="track-count">4 TRACKS</span></div>
+      </section>
+
+      <section id="edit-view" class="view-panel">
+        <div class="section-toolbar">
+          <div class="toolbar-left"><span class="section-kicker">PIANO ROLL</span><span class="toolbar-separator"></span><span id="editing-track-name" class="editing-track-name">Keys</span></div>
+          <div class="toolbar-right"><button id="add-note-row" class="button button-quiet">＋ Add note</button><button id="play-selected-note" class="button button-accent">Preview note</button></div>
+        </div>
+        <div id="piano-roll" class="piano-roll"></div>
+        <div class="keyboard-footer"><span>TOUCH A CELL TO ADD / REMOVE A NOTE</span><span>16-STEP GRID · ONE BAR</span></div>
+      </section>
+
+      <section id="mixer-view" class="view-panel">
+        <div class="section-toolbar"><div class="toolbar-left"><span class="section-kicker">MIXER</span><span class="toolbar-separator"></span><span class="muted-copy">Channel processing and stereo balance</span></div><div class="toolbar-right"><span class="online-dot"></span><span class="muted-copy">LOCAL AUDIO ENGINE</span></div></div>
+        <div id="mixer-channels" class="mixer-channels"></div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left"><span class="status-led"></span><span>WEB AUDIO ENGINE</span><span class="status-divider"></span><span id="audio-status">READY · TAP PLAY TO ACTIVATE AUDIO</span></div>
+      <div class="status-right"><span>4/4</span><span class="status-divider"></span><span>44.1 kHz</span><span class="status-divider"></span><span>LOCAL PROJECT</span></div>
+    </footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
