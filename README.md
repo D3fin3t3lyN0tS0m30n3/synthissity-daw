@@ -44,3 +44,8 @@ Project metadata is stored in this browser's local storage. Imported audio and r
 ## Status
 
 Early MVP. Browser and device behavior should be tested on the target iPad and Safari version before relying on it for a live session.
+
+## WARNING
+
+
+This is Nightly release 0.01 . Please be cautious as this is not intended for use on a normal iPad and should be tested first.
