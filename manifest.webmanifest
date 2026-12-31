@@ -1,0 +1,14 @@
+{
+  "name": "Synthissity DAW",
+  "short_name": "Synthissity",
+  "description": "Touch-first music production studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "orientation": "landscape",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
