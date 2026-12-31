@@ -1244,7 +1244,7 @@
       const track = selectedTrack();
       const region = ensureMidiRegion(track);
       if (!region) return;
-      region.notes.push(makeNote(64, Math.max(0, Math.floor(state.playhead * 4) / 4), 0.5, 100));
+      region.notes.push(makeNote(64, Math.max(0, Math.floor((state.playhead - region.startBeat) * 4) / 4), 0.5, 100));
       saveProject();
       renderPianoRoll();
     });
