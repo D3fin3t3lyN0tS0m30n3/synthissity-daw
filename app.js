@@ -20,6 +20,7 @@
   let recordedChunks = [];
   let loopRestarting = false;
   let selectedRegionId = null;
+  let recordingStartBeat = 0;
 
   const state = {
     project: null,
@@ -679,6 +680,7 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
         throw new Error("Mikrofonaufnahme wird in diesem Browser nicht unterstützt. Nutze aktuelles Safari über HTTPS.");
       }
+      recordingStartBeat = state.playhead;
       recordingStream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
         video: false
@@ -730,7 +732,7 @@
       const track = makeTrack("Mic Take " + (state.project.tracks.length + 1), "audio", COLORS[state.project.tracks.length % COLORS.length]);
       track.regions.push({
         id: uid("region"), kind: "audio", trackId: track.id, name: "Microphone Take",
-        startBeat: Math.round(state.playhead * 4) / 4,
+        startBeat: Math.round(recordingStartBeat * 4) / 4,
         duration: Math.max(0.25, decoded.duration * state.project.tempo / 60),
         assetId: id, assetName: "Microphone Take", peaks, sourceOffset: 0
       });
@@ -954,6 +956,7 @@
       return;
     }
     const region = ensureMidiRegion(track);
+    root.style.setProperty("--track-color", track.color);
     $("#editing-track-name").textContent = track.name;
     const high = 72;
     const low = 61;
@@ -1297,6 +1300,9 @@
     }
     if (!("indexedDB" in window)) {
       showToast("Hinweis: Dieser Browser speichert importierte Audiodateien nicht dauerhaft.");
+    }
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   }
 
