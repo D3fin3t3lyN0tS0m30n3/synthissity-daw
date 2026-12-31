@@ -515,7 +515,6 @@
       }
       state.playhead = start;
       state.playing = true;
-      state.recording = false;
       setAudioStatus("PLAYING · " + tempo + " BPM");
       updateTransportButtons();
       cancelAnimationFrame(rafId);
@@ -1189,7 +1188,7 @@
   function bindEvents() {
     document.querySelectorAll(".view-tab").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
     $("#play").addEventListener("click", togglePlayback);
-    $("#stop").addEventListener("click", () => stopPlayback(true));
+    $("#stop").addEventListener("click", () => { if (state.recording) stopRecording(); stopPlayback(true); });
     $("#record").addEventListener("click", () => {
       if (state.recording) stopRecording();
       else startRecording();
